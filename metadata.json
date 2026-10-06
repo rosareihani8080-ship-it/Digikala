@@ -1,0 +1,6 @@
+{
+  "name": "داشبورد تحلیلی دیجی‌کالا ادمین",
+  "description": "پنل متمرکز آمار، شاخص‌های کلیدی عملکرد، مدیریت کالاها، پیش‌بینی فروش و مشاور هوشمند دیجی‌کالا ادمین همراه با نوار راهنمای مسیر (Breadcrumb)",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
