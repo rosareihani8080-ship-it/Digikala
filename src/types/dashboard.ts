@@ -1,5 +1,4 @@
-export type NavigationTab = 'dashboard' | 'products' | 'forecast' | 'chatbot';
-
+export type NavigationTab = 'dashboard' | 'products' | 'comments' | 'forecast' | 'chatbot';
 export interface BreadcrumbItem {
   id: string;
   label: string;

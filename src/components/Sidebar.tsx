@@ -1,11 +1,12 @@
+
 import React from 'react';
-import { 
-  LayoutGrid, 
-  Package, 
-  MessageSquare, 
-  Bot, 
-  LogOut, 
-  ChevronLeft
+import {
+  LayoutGrid,
+  Package,
+  MessageSquare,
+  Bot,
+  LogOut,
+  ChevronLeft,
 } from 'lucide-react';
 import { NavigationTab } from '../types/dashboard';
 
@@ -34,8 +35,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
     {
       id: 'products' as NavigationTab,
       title: 'محصولات',
-      subtitle: 'نظرات هر سال و فهرست کالاها',
+      subtitle: 'فهرست کالاها',
       icon: Package,
+    },
+    {
+      id: 'comments' as NavigationTab,
+      title: 'نظرات',
+      subtitle: 'مدیریت و تحلیل نظرات کاربران',
+      icon: MessageSquare,
     },
     {
       id: 'forecast' as NavigationTab,
@@ -57,10 +64,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
         isCollapsed ? 'w-20' : 'w-[270px] lg:w-[290px]'
       }`}
     >
-      {/* Top Header / Brand Lockup (Exact match to screenshot) */}
+      {/* Top Header / Brand Lockup */}
       <div className="p-4 pt-5 pb-4">
         <div className="flex items-center justify-between gap-3">
-          {/* Collapse Toggle Button (Left side of header in RTL) */}
+
+          {/* Collapse Toggle */}
           <button
             onClick={onToggleCollapse}
             aria-label="تغییر اندازه منو"
@@ -69,13 +77,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <ChevronLeft className="w-4 h-4" />
           </button>
 
-          {/* Brand & DK Avatar on the Right (in RTL) */}
+          {/* Brand */}
           <div className="flex items-center gap-3">
             {!isCollapsed && (
               <div className="flex flex-col text-right">
                 <span className="text-white font-bold text-sm tracking-tight">
                   دیجی‌کالا ادمین
                 </span>
+
                 <span className="text-[11px] text-[#8e90a5] mt-0.5">
                   پورتال متمرکز آمار
                 </span>
@@ -106,24 +115,29 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   : 'hover:bg-[#151624] border border-transparent'
               }`}
             >
-              {/* Right edge active glow bar (in RTL) */}
+              {/* Active glow */}
               {isActive && (
                 <div className="absolute right-0 top-2 bottom-2 w-1 rounded-l-full bg-purple-500 shadow-[0_0_6px_rgba(168,85,247,0.8)]" />
               )}
 
-              {/* Text labels on the RIGHT (in RTL) */}
+              {/* Text */}
               {!isCollapsed ? (
                 <div className="flex flex-col text-right truncate pl-2">
                   <span
                     className={`text-xs font-semibold truncate ${
-                      isActive ? 'text-white' : 'text-neutral-300 group-hover:text-white'
+                      isActive
+                        ? 'text-white'
+                        : 'text-neutral-300 group-hover:text-white'
                     }`}
                   >
                     {item.title}
                   </span>
+
                   <span
                     className={`text-[11px] truncate mt-0.5 ${
-                      isActive ? 'text-[#a78bfa]' : 'text-[#7e8096]'
+                      isActive
+                        ? 'text-[#a78bfa]'
+                        : 'text-[#7e8096]'
                     }`}
                   >
                     {item.subtitle}
@@ -133,7 +147,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <div />
               )}
 
-              {/* Icon on the LEFT (in RTL) - Exactly as in the screenshot */}
+              {/* Icon */}
               <div
                 className={`p-1 shrink-0 ${
                   isActive
@@ -148,18 +162,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
         })}
       </nav>
 
-      {/* Bottom Action: ذخیره‌سازی هوشمند (Exact match to screenshot) */}
+      {/* Bottom Action */}
       <div className="p-3 pb-5">
         <button
           onClick={onOpenSync}
           className="w-full flex items-center justify-between px-3.5 py-3 rounded-2xl hover:bg-[#151624] border border-transparent transition-all text-right group"
         >
-          {/* Text on the RIGHT */}
           {!isCollapsed ? (
             <div className="flex flex-col text-right truncate pl-2">
               <span className="text-xs font-semibold text-neutral-300 group-hover:text-white">
                 ذخیره‌سازی هوشمند
               </span>
+
               <span className="text-[11px] text-[#7e8096] mt-0.5">
                 تمام داده‌ها هماهنگ هستند
               </span>
@@ -168,7 +182,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <div />
           )}
 
-          {/* Exit / Sync Icon on the LEFT */}
           <div className="p-1 shrink-0 text-[#8e90a5] group-hover:text-neutral-200">
             <LogOut className="w-5 h-5" />
           </div>
@@ -177,3 +190,4 @@ export const Sidebar: React.FC<SidebarProps> = ({
     </aside>
   );
 };
+
