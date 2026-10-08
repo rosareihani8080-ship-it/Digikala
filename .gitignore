@@ -1,8 +1,9 @@
+﻿.venv/
+data/
 node_modules/
-build/
+__pycache__/
+*.pyc
+*.zip
+*.db
+.env
 dist/
-coverage/
-.DS_Store
-*.log
-.env*
-!.env.example

@@ -1,0 +1,29 @@
+[33m7eb4118[m feat: initialize digikala admin dashboard project
+ .env.example                        |   9 [32m+[m
+ .gitignore                          |   8 [32m+[m
+ README.md                           |  11 [31m--[m
+ index.html                          |  20 [32m++[m
+ metadata.json                       |   6 [32m+[m
+ package.json                        |  36 [32m++++[m
+ src/App.tsx                         |  66 [32m+++++++[m
+ src/components/ChatbotView.tsx      | 285 [32m+++++++++++++++++++++++++++[m
+ src/components/DashboardView.tsx    | 210 [32m++++++++++++++++++++[m
+ src/components/FooterBar.tsx        |  41 [32m++++[m
+ src/components/MainContent.tsx      |  58 [32m++++++[m
+ src/components/PredictionView.tsx   | 245 [32m+++++++++++++++++++++++[m
+ src/components/ProductsView.tsx     | 382 [32m++++++++++++++++++++++++++++++++++++[m
+ src/components/SearchModal.tsx      | 160 [32m+++++++++++++++[m
+ src/components/Sidebar.tsx          | 179 [32m+++++++++++++++++[m
+ src/components/SyncModal.tsx        | 183 [32m+++++++++++++++++[m
+ src/components/TopBar.tsx           |  68 [32m+++++++[m
+ src/data/mockData.ts                | 274 [32m++++++++++++++++++++++++++[m
+ src/hooks/useDashboardData.ts       |  52 [32m+++++[m
+ src/hooks/useDashboardNavigation.ts |  30 [32m+++[m
+ src/index.css                       |  26 [32m+++[m
+ src/main.tsx                        |   5 [32m+[m
+ src/services/cacheService.ts        | 192 [32m++++++++++++++++++[m
+ src/types/dashboard.ts              |  51 [32m+++++[m
+ src/utils/helpers.ts                |  18 [32m++[m
+ tsconfig.json                       |  27 [32m+++[m
+ vite.config.ts                      |  22 [32m+++[m
+ 27 files changed, 2653 insertions(+), 11 deletions(-)
