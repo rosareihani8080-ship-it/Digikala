@@ -1,22 +1,22 @@
-from django.http import JsonResponse
-from django.core.paginator import Paginator
+from django.http import JsonResponse #نوع خروجی
+from django.core.paginator import Paginator  # قسمت بندی یک لیست بلند
 from django.core.cache import cache
-from django.db.models import Q, Avg
+from django.db.models import  Avg
 
-from .models import Products, Comments
+from config.models import Products, Comments
 
 
 def products_api(request):
     page_number = request.GET.get("page", 1)
     page_size = request.GET.get("page_size", 20)
 
-    search = request.GET.get("search", "").strip()
+    search = request.GET.get("search", "").strip() # فاصله اول و اخر کلمه رو حذف میکنه 
 
     products = Products.objects.all()
 
     if search:
         products = products.filter(
-            title_fa__icontains=search
+            title_fa__icontains=search  #I برابره با حساس نبودن رو حرف کوچیک و بزرک
         )
 
     paginator = Paginator(products, page_size)
@@ -34,46 +34,13 @@ def products_api(request):
             "rate_cnt": product.rate_cnt,
         })
 
+ #پاسخ نهایی
     return JsonResponse({
         "count": paginator.count,
         "total_pages": paginator.num_pages,
         "current_page": page.number,
-        "page_size": int(page_size),
+        "page_size": int(page_size),    # تبدیل رشته به عدد
         "search": search,
-        "results": data,
-    })
-
-
-def comments_api(request):
-    page_number = request.GET.get("page", 1)
-    page_size = request.GET.get("page_size", 20)
-
-    comments = Comments.objects.all()
-
-    paginator = Paginator(comments, page_size)
-    page = paginator.get_page(page_number)
-
-    data = []
-
-    for comment in page:
-        data.append({
-            "id": comment.id,
-            "title": comment.title,
-            "body": comment.body,
-            "rate": comment.rate,
-            "recommendation_status": comment.recommendation_status,
-            "is_buyer": comment.is_buyer,
-            "product_id": comment.product_id,
-            "likes": comment.likes,
-            "dislikes": comment.dislikes,
-            "seller_title": comment.seller_title,
-        })
-
-    return JsonResponse({
-        "count": paginator.count,
-        "total_pages": paginator.num_pages,
-        "current_page": page.number,
-        "page_size": int(page_size),
         "results": data,
     })
 
@@ -116,11 +83,11 @@ def product_comments_api(request, product_id):
     })
 
 
-def dashboard_stats_api(request):
+def dashboard_stats_api(request):   #محتویات رو میخونه و بعد داخل متغیر میریزه و ذخیره میکنه  
     cache_key = "dashboard_stats"
-    cached_data = cache.get(cache_key)
+    cached_data = cache.get(cache_key)   # تلاش برای خواندن دیتا اگر منقضی شده باید NONE  میده
 
-    if cached_data is not None:
+    if cached_data is not None:   # اگر خالی نبود دیگه کویری برنمیگرده و همینجت تموم میشه 
         return JsonResponse(cached_data)
 
     # تعداد کل کالاها
@@ -141,11 +108,11 @@ def dashboard_stats_api(request):
 
     # تعداد کل فروشندگان
     total_sellers = (
-        Products.objects
-        .exclude(seller__isnull=True)
-        .exclude(seller="")
+        Products.objects 
+        .exclude(seller__isnull=True) # فر.شندگان NULL
+        .exclude(seller="")   #ردیف هایی که رشته فروشندگان خالی است 
         .values("seller")
-        .distinct()
+        .distinct()   # فروشندگان تکراری حذف مثلا یک فرشنده با 100 کالا رو تنها یک بار نشون بده 
         .count()
     )
 
@@ -167,7 +134,7 @@ def dashboard_stats_api(request):
         .exclude(seller="")
         .values("seller")
         .annotate(
-            avg_rate=Avg("rate")
+            avg_rate=Avg("rate")   # میانگین امتیاز های کالای اون فروشنده 
         )
         .filter(
             avg_rate__gte=50
@@ -190,7 +157,7 @@ def dashboard_stats_api(request):
         )
         .count()
     )
-
+     # تمام محاسبات تا به حال انجلم شده رو در بکند نمایش میدهد 
     data = {
         "total_products": total_products,
         "real_products": real_products,
@@ -210,3 +177,44 @@ def dashboard_stats_api(request):
     )
 
     return JsonResponse(data)
+
+
+# لیست همه‌ی نظرات (با فیلتر وضعیت و صفحه‌بندی)
+def comments_api(request):
+    page_number = request.GET.get("page", 1)
+    page_size = min(int(request.GET.get("page_size", 20)), 100)  # حداکثر ۱۰۰ نظر در هر صفحه
+
+    status = request.GET.get("status", "").strip()  # recommended / not_recommended
+
+    comments = Comments.objects.all().order_by("id")
+
+    if status in ("recommended", "not_recommended"):
+        comments = comments.filter(recommendation_status=status)
+
+    paginator = Paginator(comments, page_size)
+    page = paginator.get_page(page_number)
+
+    data = []
+
+    for comment in page:
+        data.append({
+            "id": comment.id,
+            "title": comment.title,
+            "body": comment.body,
+            "rate": comment.rate,
+            "recommendation_status": comment.recommendation_status,
+            "is_buyer": comment.is_buyer,
+            "product_id": comment.product_id,
+            "likes": comment.likes,
+            "dislikes": comment.dislikes,
+            "seller_title": comment.seller_title,
+        })
+
+    return JsonResponse({
+        "count": paginator.count,
+        "total_pages": paginator.num_pages,
+        "current_page": page.number,
+        "page_size": int(page_size),
+        "status": status,
+        "results": data,
+    })

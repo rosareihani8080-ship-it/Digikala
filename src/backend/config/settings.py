@@ -1,3 +1,4 @@
+## فایل تنظیمات کل پروژه. موقع اجرا اول این فایل خوانده میشود برای تشخیص دیتابیس و اپ های موجود و ...
 """
 Django settings for config project.
 
@@ -10,26 +11,44 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# خواندن فایل .env (برای اجرای لوکال روی ویندوز)
+# در Docker متغیرها از docker-compose می‌آیند و setdefault آن‌ها را عوض نمی‌کند
+
+_env_file = BASE_DIR / '.env'
+if _env_file.exists():
+    for _line in _env_file.read_text(encoding='utf-8-sig').splitlines():
+        _line = _line.strip()
+        if _line and not _line.startswith('#') and '=' in _line:
+            _k, _v = _line.split('=', 1)
+            os.environ.setdefault(_k.strip(), _v.strip().strip('"').strip("'"))
+
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-4ghfv&si8rn+t@1o+0v-d%yc%o4%v($o_d39i^&l=z^h4c7q2z'
+# keep the secret key used in production secret
+# در Docker از متغیر DJANGO_SECRET_KEY خوانده می‌شود. مقدار پیش‌فرض فقط برای اجرای لوکال است.
+SECRET_KEY = os.environ.get(
+    'DJANGO_SECRET_KEY',
+    'django-insecure-4ghfv&si8rn+t@1o+0v-d%yc%o4%v($o_d39i^&l=z^h4c7q2z',
+)
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# don't run with debug turned on in production
+DEBUG = os.environ.get('DJANGO_DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = []
+#only localhost
+# در Docker از متغیر ALLOWED_HOSTS خوانده می‌شود (با کاما جدا شده)
+ALLOWED_HOSTS = [h.strip() for h in os.environ.get('ALLOWED_HOSTS', '').split(',') if h.strip()]
 
 
-# Application definition
+# Application definition . install
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -38,7 +57,8 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'api',
+    'config',
+    'chat',
 ]
 
 MIDDLEWARE = [
@@ -52,8 +72,10 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
+ #فایل ادرس هارو مشخص میکنه
 ROOT_URLCONF = 'config.urls'
 
+# بیشتر برای پروژه های بزرگ و پنل ادمین لازم است
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
@@ -72,25 +94,34 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 
 
-# Database
-# https://docs.djangoproject.com/en/6.1/ref/settings/#databases
-
-
+# ---------------------------------------------------------------
+# دیتابیس: PostgreSQL
+# مقدارها از .env (لوکال) یا از environment در docker-compose (Docker) می‌آیند
+# ---------------------------------------------------------------
 DATABASES = {
     'default': {
-        'ENGINE': 'mssql',
-        'NAME': 'digikala',
-        'HOST': 'localhost',
-        'OPTIONS': {
-            'driver': 'ODBC Driver 17 for SQL Server',
-            'trusted_connection': 'yes',
-        },
-    }
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': os.environ.get('DB_NAME', 'digikala'),
+        'USER': os.environ['DB_USER'],
+        'PASSWORD': os.environ.get('DB_PASSWORD', ''),
+        'HOST': os.environ.get('DB_HOST', 'localhost'),
+        'PORT': os.environ.get('DB_PORT', '5432'),
+        'OPTIONS': {'options': '-c search_path=django,public'},
+    },
+    'chathistory': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': os.environ.get('CHAT_DB_NAME', 'chathistory'),
+        'USER': os.environ['DB_USER'],
+        'PASSWORD': os.environ.get('DB_PASSWORD', ''),
+        'HOST': os.environ.get('DB_HOST', 'localhost'),
+        'PORT': os.environ.get('DB_PORT', '5432'),
+    },
 }
 
-# Password validation
-# https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
+DATABASE_ROUTERS = ['config.db_router.ChatRouter']
 
+
+# عتبار سنجی رمز عبور
 AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
@@ -105,11 +136,6 @@ AUTH_PASSWORD_VALIDATORS = [
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
 ]
-
-
-# Internationalization
-# https://docs.djangoproject.com/en/6.1/topics/i18n/
-
 LANGUAGE_CODE = 'en-us'
 
 TIME_ZONE = 'UTC'
@@ -118,18 +144,4 @@ USE_I18N = True
 
 USE_TZ = True
 
-
-# Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/6.1/howto/static-files/
-
 STATIC_URL = 'static/'
-
-
-# Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
-
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}

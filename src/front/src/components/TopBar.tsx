@@ -21,6 +21,8 @@ export const TopBar: React.FC<TopBarProps> = ({
         return 'داشبورد';
       case 'products':
         return 'محصولات';
+      case 'comments':
+        return 'نظرات';
       case 'forecast':
         return 'پیش‌بینی فروش';
       case 'chatbot':

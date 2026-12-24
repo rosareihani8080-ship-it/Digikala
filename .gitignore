@@ -7,3 +7,10 @@ __pycache__/
 *.db
 .env
 dist/
+
+.env
+db-backup/
+ndjango_backup.sqlndb-backup/
+
+django_backup.sql
+db-backup/

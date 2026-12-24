@@ -1,3 +1,5 @@
+  ##تعریف ساختار داده 
+
 from django.db import models
 
 
